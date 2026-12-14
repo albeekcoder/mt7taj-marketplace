@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>diag-mobile — متحتاج</title>
+  <style>
+    body{margin:0;font:12px/1.5 monospace;background:#111;color:#23d18b}
+    #frame{width:390px;height:844px;border:0;display:block;background:#fff}
+    #diag{white-space:pre-wrap;direction:ltr;text-align:left;background:#0b0b0b;padding:6px;margin:0}
+  </style>
+</head>
+<body>
+  <iframe id="frame" src="index.html" width="390" height="844"></iframe>
+  <pre id="diag"></pre>
+  <script>
+    var out = document.getElementById('diag');
+    function log(s) { out.textContent += String(s) + '\n'; }
+    window.addEventListener('error', function (e) { log('!! ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '')); });
+
+    var frame = document.getElementById('frame');
+    frame.addEventListener('load', function () {
+      var w = frame.contentWindow;
+      var d = w.document;
+      log('mobile check 390x844 — inner width=' + w.innerWidth + ' height=' + w.innerHeight);
+      var root = d.getElementById('root');
+      log('initial root children=' + root.childNodes.length + ' bottomNav=' + !!d.querySelector('.bottom-nav'));
+
+      try {
+        w.ReactDOM.flushSync(function () {
+          w.location.hash = '#/';
+          w.dispatchEvent(new w.Event('hashchange'));
+        });
+      } catch (e) {
+        log('flushSync route threw: ' + (e && e.message || e));
+      }
+
+      var txt = (root.textContent || '').replace(/\s+/g, ' ');
+      var banner = d.querySelector('.banner');
+      var nav = d.querySelector('.bottom-nav');
+      var tiles = d.querySelectorAll('.cat-tile').length;
+      var cards = d.querySelectorAll('.product-card').length;
+      var dinar = (root.innerHTML.split('د.ع').length - 1);
+      log('title=' + d.title);
+      log('root children=' + root.childNodes.length + ' textLen=' + txt.length);
+      log('banner present=' + !!banner + ' text=' + (banner ? banner.querySelector('h1').textContent.trim() : 'none'));
+      log('cat tiles=' + tiles + ' product cards=' + cards + ' dinar prices=' + dinar);
+      log('bottom nav present=' + !!nav + ' position=' + (nav ? w.getComputedStyle(nav).position : 'n/a'));
+      if (nav) {
+        var r = nav.getBoundingClientRect();
+        log('nav rect bottom=' + Math.round(r.bottom) + ' top=' + Math.round(r.top) + ' width=' + Math.round(r.width) + ' visible=' + (r.height > 0));
+        log('nav items=' + nav.querySelectorAll('.nav-item').length + ' labels=' + Array.prototype.map.call(nav.querySelectorAll('.nav-item'), function (a) { return a.textContent.trim(); }).join('|'));
+      }
+      var de = d.documentElement;
+      log('horizontal overflow: scrollWidth=' + de.scrollWidth + ' clientWidth=' + de.clientWidth + ' overflow=' + (de.scrollWidth > de.clientWidth + 1));
+      var wide = [];
+      Array.prototype.forEach.call(d.querySelectorAll('body *'), function (el) {
+        var b = el.getBoundingClientRect();
+        if (b.width > 0 && (b.right > 391 || b.left < -1)) wide.push((el.className || el.tagName) + ':' + Math.round(b.left) + '..' + Math.round(b.right));
+      });
+      log('elements wider than viewport: ' + (wide.length ? wide.slice(0, 5).join(' , ') : 'none'));
+
+      var page = d.querySelector('main');
+      log('main scrollHeight=' + (page ? page.scrollHeight : 'n/a'));
+      log('mobile check end');
+    });
+  </script>
+</body>
+</html>
