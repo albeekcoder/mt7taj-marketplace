@@ -14,60 +14,35 @@
     #diag{direction:ltr;text-align:left;white-space:pre-wrap;font:12px/1.5 monospace;padding:8px;margin:0;background:#0b0b0b;color:#23d18b;position:fixed;inset:0;z-index:99999;overflow:auto}
   </style>
   <script>
-    window.__d = [];
+    window.__errs = 0;
     window.log = function (s) {
       try {
-        window.__d.push(String(s));
-        document.getElementById('diag').textContent = window.__d.join('\n');
+        var el = document.getElementById('diag');
+        el.textContent = (el.textContent ? el.textContent + '\n' : '') + String(s);
       } catch (e) {}
     };
     window.addEventListener('error', function (e) {
-      log('WINDOW ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || ''));
+      window.__errs++;
+      log('!! WINDOW ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || ''));
     });
-    window.addEventListener('unhandledrejection', function (e) {
-      log('UNHANDLED REJECTION: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
-    });
-    log('diag4 start');
+    log('route sweep v1');
   </script>
-  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin onload="log('ok react ' + React.version)" onerror="log('FAILED react')"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin onload="log('ok react-dom')" onerror="log('FAILED react-dom')"></script>
-  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js" onload="log('ok htm')" onerror="log('FAILED htm')"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
   <script src="js/h-safe.js"></script>
   <script>
-    log('globals: React=' + typeof React + ' ReactDOM=' + typeof ReactDOM + ' htm=' + typeof htm + ' hSafe=' + typeof window.hSafe);
     window.html = htm.bind(window.hSafe);
     window.MTH = window.MTH || {};
   </script>
-  <script src="js/data.js" onerror="log('FAILED data.js')"></script>
-  <script src="js/store.js" onerror="log('FAILED store.js')"></script>
-  <script src="js/views-shop.js" onerror="log('FAILED views-shop.js')"></script>
-  <script src="js/views-vendor.js" onerror="log('FAILED views-vendor.js')"></script>
-  <script src="js/views-admin.js" onerror="log('FAILED views-admin.js')"></script>
-  <script src="js/mth-app.js" onerror="log('FAILED mth-app.js')"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/views-shop.js"></script>
+  <script src="js/views-vendor.js"></script>
+  <script src="js/views-admin.js"></script>
+  <script src="js/mth-app.js"></script>
   <script>
     (function () {
-      var docEl = document.documentElement;
-      function snap(tag) {
-        var r = document.getElementById('root');
-        var h = docEl.outerHTML;
-        log(tag + ' | rootChildNodes=' + r.childNodes.length +
-          ' | title=' + (document.title || '').slice(0, 40) +
-          ' | banner=' + (h.indexOf('تسوّق بكل سهولة من متاجر متحتاج') >= 0) +
-          ' | catTiles=' + (h.split('cat-tile').length - 1) +
-          ' | prodCards=' + (h.split('product-card').length - 1) +
-          ' | dinar=' + (h.split('د.ع').length - 1) +
-          ' | bottomNav=' + (h.indexOf('bottom-nav') >= 0) +
-          ' | text=' + (r.textContent || '').replace(/\s+/g, ' ').slice(0, 140));
-      }
-      function pickOpenProduct() {
-        var st = MTH.store.get();
-        for (var i = 0; i < st.products.length; i++) {
-          var p = st.products[i];
-          var s = MTH.store.storeById(p.storeId);
-          if (s && s.approval === 'approved' && s.open) return p;
-        }
-        return null;
-      }
       try {
         var origCreateRoot = ReactDOM.createRoot.bind(ReactDOM);
         var booted = false;
@@ -81,36 +56,35 @@
           };
         };
         document.dispatchEvent(new Event('DOMContentLoaded'));
-        log('boot dispatched');
-        snap('HOME');
 
-        var p = pickOpenProduct();
-        log('test product: ' + (p ? p.id + ' (store ' + p.storeId + ')' : 'none'));
-        if (!p) return;
-
-        ReactDOM.flushSync(function () {
-          location.hash = '#/product/' + p.id;
-          window.dispatchEvent(new Event('hashchange'));
+        var routes = ['#/', '#/products', '#/categories', '#/category/c1', '#/stores', '#/store/s1', '#/product/p1',
+          '#/search?q=أرز', '#/cart', '#/checkout', '#/orders', '#/favorites', '#/notifications',
+          '#/profile', '#/login', '#/register', '#/contact', '#/about', '#/privacy', '#/terms',
+          '#/vendor', '#/vendor/products', '#/vendor/orders', '#/admin', '#/admin/stores',
+          '#/admin/products', '#/admin/orders', '#/admin/settings', '#/nope'];
+        var bad = [];
+        routes.forEach(function (r) {
+          var before = window.__errs;
+          var note = '';
+          try {
+            ReactDOM.flushSync(function () {
+              location.hash = r;
+              window.dispatchEvent(new Event('hashchange'));
+            });
+          } catch (e) {
+            note = ' THREW:' + (e && e.message || e);
+          }
+          var root = document.getElementById('root');
+          var txt = (root.textContent || '').replace(/\s+/g, ' ').trim();
+          var kids = root.querySelectorAll('*').length;
+          var ok = kids > 3 && window.__errs === before;
+          if (!ok) bad.push(r);
+          log((ok ? 'OK  ' : 'BAD ') + r + ' | nodes=' + kids + ' | errs=' + (window.__errs - before) + note + ' | ' + txt.slice(0, 70));
         });
-        snap('PRODUCT-ROUTE');
-        var buy = document.querySelector('.floating-buy .btn.grad');
-        var badge0 = document.querySelector('.nav-badge');
-        log('buyBtn=' + (buy ? (buy.textContent || '').trim() : 'MISSING') + ' disabled=' + (buy ? buy.disabled : 'n/a') + ' badgeBefore=' + (badge0 ? badge0.textContent : 'none'));
-        if (buy) {
-          ReactDOM.flushSync(function () { buy.click(); });
-        }
-        var badge1 = document.querySelector('.nav-badge');
-        log('badgeAfter=' + (badge1 ? badge1.textContent : 'none') + ' cartCount=' + MTH.store.cartCount());
-
-        ReactDOM.flushSync(function () {
-          location.hash = '#/cart';
-          window.dispatchEvent(new Event('hashchange'));
-        });
-        snap('CART-ROUTE');
-        log('cart text: ' + (document.querySelector('main') ? document.querySelector('main').textContent.replace(/\s+/g, ' ').slice(0, 160) : 'no main'));
-        log('diag end');
+        log('== summary: routes=' + routes.length + ' bad=' + (bad.length ? bad.join(',') : 'none') + ' totalErrors=' + window.__errs);
+        log('sweep end');
       } catch (e) {
-        log('DIAG THREW: ' + (e && (e.stack || e.message) || e));
+        log('SWEEP THREW: ' + (e && (e.stack || e.message) || e));
       }
     })();
   </script>
