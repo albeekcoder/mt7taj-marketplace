@@ -1,0 +1,7 @@
+# لا توجد تبعيات ولا خطوة بناء في هذا المشروع
+node_modules/
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.log

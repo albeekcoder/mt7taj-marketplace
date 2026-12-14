@@ -1,0 +1,16 @@
+{
+  "name": "متحتاج — سوق إلكتروني",
+  "short_name": "متحتاج",
+  "description": "سوق إلكتروني عربي يجمع المتاجر المحلية في مكان واحد — نسخة تجريبية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8ff",
+  "theme_color": "#0b63d6",
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

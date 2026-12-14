@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://albeekcoder.github.io/mt7taj-marketplace/sitemap.txt
