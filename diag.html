@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>diag — متحتاج</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="root"><div class="boot"><p>boot</p></div></div>
+  <div id="toast" class="toast" hidden></div>
+  <pre id="diag"></pre>
+  <style>
+    #diag{direction:ltr;text-align:left;white-space:pre-wrap;font:12px/1.5 monospace;padding:8px;margin:0;background:#0b0b0b;color:#23d18b;position:fixed;inset:0;z-index:99999;overflow:auto}
+  </style>
+  <script>
+    window.__d = [];
+    window.log = function (s) {
+      try {
+        window.__d.push(String(s));
+        document.getElementById('diag').textContent = window.__d.join('\n');
+      } catch (e) {}
+    };
+    window.addEventListener('error', function (e) {
+      log('WINDOW ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || ''));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      log('UNHANDLED REJECTION: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
+    });
+    log('diag start; ua=' + navigator.userAgent.slice(0, 60));
+  </script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin onload="log('ok react ' + React.version)" onerror="log('FAILED react')"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin onload="log('ok react-dom ' + ReactDOM.version)" onerror="log('FAILED react-dom')"></script>
+  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js" onload="log('ok htm ' + typeof htm)" onerror="log('FAILED htm')"></script>
+  <script>
+    log('globals: React=' + typeof React + ' ReactDOM=' + typeof ReactDOM + ' htm=' + typeof htm);
+    try {
+      window.html = htm.bind(React.createElement);
+      log('html bound = ' + typeof window.html);
+    } catch (e) {
+      log('BIND THREW: ' + (e && (e.stack || e.message) || e));
+    }
+    window.MTH = window.MTH || {};
+  </script>
+  <script src="js/data.js" onload="log('ok data.js')" onerror="log('FAILED data.js')"></script>
+  <script src="js/store.js" onload="log('ok store.js')" onerror="log('FAILED store.js')"></script>
+  <script src="js/views-shop.js" onload="log('ok views-shop.js')" onerror="log('FAILED views-shop.js')"></script>
+  <script src="js/views-vendor.js" onload="log('ok views-vendor.js')" onerror="log('FAILED views-vendor.js')"></script>
+  <script src="js/views-admin.js" onload="log('ok views-admin.js')" onerror="log('FAILED views-admin.js')"></script>
+  <script>
+    log('MTH keys after views: ' + Object.keys(window.MTH || {}).join(','));
+    log('MTH.views count: ' + (window.MTH.views ? Object.keys(window.MTH.views).length : 'none'));
+    log('MTH.store? ' + !!window.MTH.store + ' MTH.data? ' + !!window.MTH.data + ' MTH.art? ' + !!window.MTH.art);
+  </script>
+  <script src="js/mth-app.js" onload="log('ok mth-app.js')" onerror="log('FAILED mth-app.js')"></script>
+  <script>
+    setTimeout(function () {
+      var r = document.getElementById('root');
+      log('after 2.5s: root childNodes=' + r.childNodes.length + ' htmlLen=' + r.innerHTML.length);
+      log('root text: ' + (r.textContent || '').slice(0, 300));
+      var h = document.documentElement.outerHTML;
+      log('banner in DOM: ' + (h.indexOf('تسوّق بكل سهولة') >= 0));
+      log('bottom nav in DOM: ' + (h.indexOf('bottom-nav') >= 0));
+      log('product cards: ' + (h.split('product-card').length - 1));
+      log('dinar prices: ' + (h.split('د.ع').length - 1));
+      log('diag end');
+    }, 2500);
+  </script>
+</body>
+</html>
