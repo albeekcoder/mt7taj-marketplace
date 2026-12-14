@@ -28,8 +28,31 @@
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
   <script>
-    window.html = htm.bind(React.createElement);
+    /* بديل احتياطي: لو فشل unpkg نجرّب jsDelivr قبل ما نستسلم */
+    if (typeof React === 'undefined') document.write('<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>');
+    if (typeof ReactDOM === 'undefined') document.write('<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>');
+    if (typeof htm === 'undefined') document.write('<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"><\/script>');
+  </script>
+  <script>
+    /* حرس: لا صفحة بيضاء مهما صار — نعرض رسالة واضحة بدل الفراغ */
+    window.addEventListener('error', function () {
+      setTimeout(function () {
+        var r = document.getElementById('root');
+        if (r && !r.firstChild) {
+          r.innerHTML = '<div class="boot"><p>تعذّر عرض متحتاج. تأكد من اتصال الإنترنت ثم حدّث الصفحة.</p></div>';
+        }
+      }, 900);
+    });
+  </script>
+  <script src="js/h-safe.js"></script>
+  <script>
+    window.html = (typeof htm !== 'undefined' && typeof window.hSafe === 'function')
+      ? htm.bind(window.hSafe)
+      : (typeof htm !== 'undefined' ? htm.bind(React.createElement) : null);
     window.MTH = window.MTH || {};
+    if (!window.html) {
+      document.getElementById('root').innerHTML = '<div class="boot"><p>تعذّر تحميل مكتبات العرض. حدّث الصفحة أو تحقق من اتصال الإنترنت.</p></div>';
+    }
   </script>
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
