@@ -25,7 +25,7 @@
       window.__errs++;
       log('!! WINDOW ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || ''));
     });
-    log('route sweep v1');
+    log('route sweep v2');
   </script>
   <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
@@ -40,6 +40,7 @@
   <script src="js/views-shop.js"></script>
   <script src="js/views-vendor.js"></script>
   <script src="js/views-admin.js"></script>
+  <script src="js/views-fix.js"></script>
   <script src="js/mth-app.js"></script>
   <script>
     (function () {
@@ -57,7 +58,7 @@
         };
         document.dispatchEvent(new Event('DOMContentLoaded'));
 
-        var routes = ['#/', '#/products', '#/categories', '#/category/c1', '#/stores', '#/store/s1', '#/product/p1',
+        var routes = ['#/', '#/products', '#/categories', '#/category/food', '#/stores', '#/store/s1', '#/product/p1',
           '#/search?q=أرز', '#/cart', '#/checkout', '#/orders', '#/favorites', '#/notifications',
           '#/profile', '#/login', '#/register', '#/contact', '#/about', '#/privacy', '#/terms',
           '#/vendor', '#/vendor/products', '#/vendor/orders', '#/admin', '#/admin/stores',
@@ -79,10 +80,25 @@
           var kids = root.querySelectorAll('*').length;
           var ok = kids > 3 && window.__errs === before;
           if (!ok) bad.push(r);
-          log((ok ? 'OK  ' : 'BAD ') + r + ' | nodes=' + kids + ' | errs=' + (window.__errs - before) + note + ' | ' + txt.slice(0, 70));
+          log((ok ? 'OK  ' : 'BAD ') + r + ' | nodes=' + kids + ' | errs=' + (window.__errs - before) + note + ' | ' + txt.slice(0, 60));
         });
         log('== summary: routes=' + routes.length + ' bad=' + (bad.length ? bad.join(',') : 'none') + ' totalErrors=' + window.__errs);
-        log('sweep end');
+
+        var p = null;
+        var st = MTH.store.get();
+        for (var i = 0; i < st.products.length; i++) {
+          var s = MTH.store.storeById(st.products[i].storeId);
+          if (s && s.approval === 'approved' && s.open) { p = st.products[i]; break; }
+        }
+        if (p) {
+          ReactDOM.flushSync(function () { location.hash = '#/product/' + p.id; window.dispatchEvent(new Event('hashchange')); });
+          var buy = document.querySelector('.floating-buy .btn.grad');
+          var b0 = document.querySelector('.nav-badge');
+          if (buy) ReactDOM.flushSync(function () { buy.click(); });
+          var b1 = document.querySelector('.nav-badge');
+          log('CART-TEST ' + p.id + ' buyBtn=' + !!buy + ' badgeBefore=' + (b0 ? b0.textContent : 'none') + ' badgeAfter=' + (b1 ? b1.textContent : 'none') + ' cartCount=' + MTH.store.cartCount());
+        }
+        log('sweep v2 end');
       } catch (e) {
         log('SWEEP THREW: ' + (e && (e.stack || e.message) || e));
       }
