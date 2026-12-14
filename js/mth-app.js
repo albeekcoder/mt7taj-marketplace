@@ -192,7 +192,7 @@
 
     return html`<div class="app">
       <${TopBar} />
-      <main class="wrap" key=${hash + '|' + tick}>
+      <main class="wrap" key=${hash}>
         ${Comp ? html`<${Comp} id=${match.id} query=${route.query} seg=${route.seg} />` : html`<div class="page"><div class="empty">الصفحة غير متوفرة</div></div>`}
       </main>
       <${Footer} />
